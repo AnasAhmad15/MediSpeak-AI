@@ -1,203 +1,209 @@
-"use client";
-
-import { type ChangeEvent, useCallback, useState } from "react";
-import { FileText, Stethoscope, UploadCloud } from "lucide-react";
-import VoiceConsultant from "@/components/VoiceConsultant";
+import Link from "next/link";
+import {
+  ArrowRight,
+  FileText,
+  Mic,
+  ShieldAlert,
+  Sparkles,
+  Stethoscope,
+} from "lucide-react";
 
 export default function Home() {
-  const [extractedText, setExtractedText] = useState<string | null>(null);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const onFileChange = useCallback(
-    async (e: ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-
-      if (!file) return;
-
-      setError(null);
-      setIsProcessing(true);
-
-      try {
-        const formData = new FormData();
-        formData.append("file", file);
-
-        const response = await fetch("/api/parse-pdf", {
-          method: "POST",
-          body: formData,
-        });
-
-        if (!response.ok) {
-          let message = "Failed to process PDF";
-          try {
-            const json = (await response.json()) as {
-              error?: string;
-              stage?: string;
-              message?: string;
-            };
-            if (json.error) message = json.error;
-            if (json.stage) message += ` (stage: ${json.stage})`;
-            if (json.message) message += `: ${json.message}`;
-          } catch {
-            // ignore
-          }
-          setExtractedText(null);
-          setError(message);
-          return;
-        }
-
-        const json = (await response.json()) as { text: string };
-        setExtractedText(json.text);
-      } catch {
-        setExtractedText(null);
-        setError("Failed to process PDF");
-      } finally {
-        setIsProcessing(false);
-      }
-    },
-    []
-  );
- 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-teal-50 via-white to-white">
-      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-teal-200/40 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 -right-32 h-[34rem] w-[34rem] rounded-full bg-emerald-200/40 blur-3xl" />
+    <div className="relative min-h-screen overflow-hidden bg-[#05060a] text-white">
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-teal-500/20 blur-3xl" />
+        <div className="absolute -right-56 top-10 h-[40rem] w-[40rem] rounded-full bg-emerald-400/20 blur-3xl" />
+        <div className="absolute bottom-[-18rem] left-1/2 h-[44rem] w-[44rem] -translate-x-1/2 rounded-full bg-cyan-400/10 blur-3xl" />
+      </div>
 
-      <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center px-5 py-12 sm:px-6">
-        <main className="w-full">
-          <div className="mb-6 flex flex-col gap-3">
-            <div className="inline-flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-600 to-emerald-500 text-white shadow-sm">
-                <Stethoscope className="h-5 w-5" />
+      <div className="relative mx-auto w-full max-w-6xl px-5 py-10 sm:px-6 sm:py-14">
+        <header className="flex items-center justify-between gap-4">
+          <div className="inline-flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15 backdrop-blur">
+              <Stethoscope className="h-5 w-5 text-emerald-200" />
+            </div>
+            <div>
+              <div className="text-sm font-semibold tracking-wide text-white">
+                MediSpeak AI
+              </div>
+              <div className="text-xs text-white/60">
+                Your medical report, explained in simple language.
+              </div>
+            </div>
+          </div>
+
+          <div className="hidden items-center gap-2 sm:flex">
+            <Link
+              href="/consult"
+              className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-medium text-white ring-1 ring-white/15 backdrop-blur transition hover:bg-white/15"
+            >
+              Open Consultation
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </header>
+
+        <main className="mt-12 grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <section>
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-xs font-medium text-white/70 ring-1 ring-white/10">
+              <Sparkles className="h-4 w-4 text-emerald-200" />
+              Voice-first medical explanation
+            </div>
+
+            <h1 className="mt-5 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
+              Understand your medical report.
+              <span className="block bg-gradient-to-r from-emerald-200 via-teal-200 to-cyan-200 bg-clip-text text-transparent">
+                Calm. Clear. Real-time.
+              </span>
+            </h1>
+
+            <p className="mt-5 max-w-xl text-sm leading-6 text-white/70 sm:text-base">
+              Upload your PDF report, then talk to a voice AI assistant that explains
+              findings in simple language. Built for clarity, not complexity.
+            </p>
+
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link
+                href="/consult"
+                className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-300 via-teal-300 to-cyan-300 px-5 py-3 text-sm font-semibold text-zinc-950 shadow-[0_18px_60px_-20px_rgba(45,212,191,0.65)] transition hover:brightness-105"
+              >
+                Start (Upload + Consult)
+                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+              </Link>
+
+              <Link
+                href="/consult"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white/8 px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/15 backdrop-blur transition hover:bg-white/12"
+              >
+                Go to Upload Page
+                <FileText className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <div className="mt-8 grid gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10 backdrop-blur">
+                <div className="mb-1 inline-flex items-center gap-2 text-xs font-medium text-white/70">
+                  <FileText className="h-4 w-4 text-emerald-200" />
+                  PDF reports
+                </div>
+                <div className="text-sm font-semibold text-white">
+                  Text extraction + OCR
+                </div>
+                <div className="mt-1 text-xs text-white/60">
+                  Works with scanned pages too.
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10 backdrop-blur">
+                <div className="mb-1 inline-flex items-center gap-2 text-xs font-medium text-white/70">
+                  <Mic className="h-4 w-4 text-cyan-200" />
+                  Voice consult
+                </div>
+                <div className="text-sm font-semibold text-white">
+                  Real-time conversation
+                </div>
+                <div className="mt-1 text-xs text-white/60">
+                  Ask “What does this mean?”
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10 backdrop-blur">
+                <div className="mb-1 inline-flex items-center gap-2 text-xs font-medium text-white/70">
+                  <ShieldAlert className="h-4 w-4 text-amber-200" />
+                  Safety-first
+                </div>
+                <div className="text-sm font-semibold text-white">
+                  Clear disclaimer
+                </div>
+                <div className="mt-1 text-xs text-white/60">
+                  Educational use only.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="relative">
+            <div className="relative overflow-hidden rounded-3xl bg-white/5 p-5 ring-1 ring-white/10 backdrop-blur">
+              <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-transparent" />
+              <div className="relative">
+                <div className="mb-4 flex items-center justify-between">
+                  <div className="inline-flex items-center gap-2 rounded-full bg-white/8 px-3 py-1 text-xs font-medium text-white/70 ring-1 ring-white/10">
+                    Live preview
+                  </div>
+                  <div className="text-xs text-white/60">MediSpeak AI</div>
+                </div>
+
+                <div className="grid gap-3">
+                  <div className="rounded-2xl bg-black/30 p-4 ring-1 ring-white/10">
+                    <div className="text-xs font-medium text-white/70">
+                      Step 1
+                    </div>
+                    <div className="mt-1 text-sm font-semibold text-white">
+                      Upload your PDF report
+                    </div>
+                    <div className="mt-1 text-xs text-white/60">
+                      We extract the important text (OCR if required).
+                    </div>
+                  </div>
+                  <div className="rounded-2xl bg-black/30 p-4 ring-1 ring-white/10">
+                    <div className="text-xs font-medium text-white/70">
+                      Step 2
+                    </div>
+                    <div className="mt-1 text-sm font-semibold text-white">
+                      Start a voice consultation
+                    </div>
+                    <div className="mt-1 text-xs text-white/60">
+                      Get a calm explanation and ask follow-up questions.
+                    </div>
+                  </div>
+                  <div className="rounded-2xl bg-black/30 p-4 ring-1 ring-white/10">
+                    <div className="text-xs font-medium text-white/70">
+                      Step 3
+                    </div>
+                    <div className="mt-1 text-sm font-semibold text-white">
+                      Verify with a clinician
+                    </div>
+                    <div className="mt-1 text-xs text-white/60">
+                      Use this for education, not diagnosis.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <section className="mt-10">
+          <div className="rounded-3xl border border-white/10 bg-white/5 px-5 py-4 text-xs leading-5 text-white/70 backdrop-blur sm:px-6 sm:py-5">
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-2xl bg-white/8 ring-1 ring-white/10">
+                <ShieldAlert className="h-4 w-4 text-amber-200" />
               </div>
               <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
-                  MediSpeak AI
-                </h1>
-                <p className="text-sm text-zinc-600">
-                  Upload a report. Get a calm, real-time voice explanation.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-teal-600 text-xs font-semibold text-white">
-                  1
+                <div className="text-sm font-semibold text-white">
+                  Disclaimer
                 </div>
-                <span className="text-xs font-medium text-zinc-700">
-                  Upload
-                </span>
-              </div>
-              <div className="h-px w-10 bg-teal-200" />
-              <div className="flex items-center gap-2">
-                <div
-                  className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${
-                    extractedText !== null
-                      ? "bg-teal-600 text-white"
-                      : "bg-white text-zinc-400 ring-1 ring-zinc-200"
-                  }`}
-                >
-                  2
+                <div className="mt-1">
+                  This is an AI-generated educational consultation and is not a
+                  substitute for professional medical advice, diagnosis, or
+                  treatment.
                 </div>
-                <span
-                  className={`text-xs font-medium ${
-                    extractedText !== null ? "text-zinc-700" : "text-zinc-400"
-                  }`}
-                >
-                  Consult
-                </span>
               </div>
             </div>
           </div>
+        </section>
 
-          <div className="overflow-hidden rounded-3xl border border-teal-100/70 bg-white/70 shadow-[0_25px_60px_-35px_rgba(13,148,136,0.45)] backdrop-blur">
-            <div className="grid gap-6 p-6 sm:p-8">
-              <section className="rounded-2xl border border-teal-100 bg-white p-5 shadow-sm">
-                <div className="mb-4 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <UploadCloud className="h-5 w-5 text-teal-600" />
-                    <h2 className="text-base font-semibold text-zinc-900">
-                      Upload Report
-                    </h2>
-                  </div>
-
-                  <div className="rounded-full bg-teal-50 px-3 py-1 text-xs font-medium text-teal-700 ring-1 ring-teal-100">
-                    PDF
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-3">
-                  <label className="group relative flex cursor-pointer items-center justify-between overflow-hidden rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-white px-5 py-4 transition hover:border-teal-200 hover:shadow-sm">
-                    <div className="flex items-center gap-4">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-600 text-white shadow-sm">
-                        <FileText className="h-5 w-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-zinc-900">
-                          Select a PDF medical report
-                        </div>
-                        <div className="text-xs text-zinc-600">
-                          We’ll extract text (and OCR scanned pages when needed).
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="rounded-xl bg-white px-3 py-2 text-xs font-medium text-teal-700 ring-1 ring-teal-100 transition group-hover:ring-teal-200">
-                      Choose file
-                    </div>
-
-                    <input
-                      type="file"
-                      accept=".pdf"
-                      onChange={onFileChange}
-                      className="hidden"
-                    />
-                  </label>
-
-                  {isProcessing ? (
-                    <div className="flex items-center gap-2 text-sm font-medium text-teal-700">
-                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-teal-200 border-t-teal-600" />
-                      Processing...
-                    </div>
-                  ) : null}
-
-                  {error ? (
-                    <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
-                      {error}
-                    </div>
-                  ) : null}
-                </div>
-              </section>
-
-              {extractedText !== null ? (
-                <section className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50/70 to-white p-5 shadow-sm">
-                  <div className="mb-4 flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-2">
-                      <Stethoscope className="h-5 w-5 text-teal-600" />
-                      <h2 className="text-base font-semibold text-zinc-900">
-                        Consultation
-                      </h2>
-                    </div>
-
-                    <div className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-medium text-teal-700 ring-1 ring-teal-100">
-                      <span className="h-2 w-2 rounded-full bg-teal-500" />
-                      Report Ready
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl border border-teal-100 bg-white/80 p-4 backdrop-blur">
-                    <VoiceConsultant medicalReportText={extractedText} />
-                  </div>
-                </section>
-              ) : null}
-            </div>
+        <footer className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-7 text-xs text-white/55 sm:flex-row sm:items-center">
+          <div>
+            © {new Date().getFullYear()} MediSpeak AI. Educational use only.
           </div>
-
-          <div className="mt-6 rounded-2xl border border-zinc-200 bg-white px-5 py-4 text-xs leading-5 text-zinc-600">
-            <span className="font-semibold text-zinc-900">Disclaimer:</span> This is an AI-generated educational consultation and is not a substitute for professional medical advice, diagnosis, or treatment.
+          <div className="flex items-center gap-3">
+            <Link href="/consult" className="transition hover:text-white">
+              Upload & Consult
+            </Link>
           </div>
-        </main>
+        </footer>
       </div>
     </div>
   );
